@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐻 Berlin Quiz - Für echte Berliner:innen!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap');
+        
+        :root {
+            --berlin-blau: #005CA9;
+            --berlin-rot: #E30613;
+            --berlin-gelb: #FFD700;
+            --hertha-blau: #0066B2;
+            --mauergrau: #858585;
+            --kreuzberg-gruen: #2D5016;
+            --neon-pink: #FF006E;
+            --bg-dark: #1a1a1a;
+            --bg-card: #2a2a2a;
+            --text-light: #f0f0f0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Space Mono', monospace;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #0f0f0f 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Berliner Bär Wasserzeichen */
+        body::before {
+            content: '🐻';
+            position: fixed;
+            font-size: 400px;
+            opacity: 0.03;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: slideDown 0.8s ease-out;
+        }
+        
+        h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            background: linear-gradient(45deg, var(--berlin-blau), var(--berlin-rot), var(--berlin-gelb));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+            text-shadow: 2px 2px 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--mauergrau);
+            margin-bottom: 20px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            background: var(--bg-card);
+            padding: 15px 30px;
+            border-radius: 10px;
+            border: 2px solid var(--berlin-blau);
+            transition: all 0.3s ease;
+        }
+        
+        .stat:hover {
+            transform: translateY(-5px);
+            border-color: var(--berlin-gelb);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--mauergrau);
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--berlin-gelb);
+        }
+        
+        .category-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        
+        .category-btn {
+            padding: 15px 20px;
+            background: var(--bg-card);
+            border: 2px solid var(--mauergrau);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .category-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: var(--berlin-blau);
+            transform: translate(-50%, -50%);
+            transition: width 0.4s ease, height 0.4s ease;
+            z-index: 0;
+        }
+        
+        .category-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .category-btn span {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .category-btn.active {
+            border-color: var(--berlin-gelb);
+            background: var(--berlin-blau);
+            transform: scale(1.05);
+        }
+        
+        .quiz-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            border: 3px solid var(--berlin-blau);
+            position: relative;
+            transform-style: preserve-3d;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .quiz-card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .card-front, .card-back {
+            backface-visibility: hidden;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .card-back {
+            transform: rotateY(180deg);
+        }
+        
+        .difficulty {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .difficulty.easy {
+            background: #28a745;
+            color: white;
+        }
+        
+        .difficulty.medium {
+            background: var(--berlin-gelb);
+            color: #000;
+        }
+        
+        .difficulty.hard {
+            background: var(--berlin-rot);
+            color: white;
+        }
+        
+        .question {
+            font-size: 1.5rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            color: var(--text-light);
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--mauergrau);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .option:hover {
+            background: rgba(0, 92, 169, 0.3);
+            border-color: var(--berlin-blau);
+            transform: translateX(10px);
+        }
+        
+        .option.selected {
+            background: var(--berlin-blau);
+            border-color: var(--berlin-gelb);
+        }
+        
+        .option.correct {
+            background: #28a745;
+            border-color: #28a745;
+            animation: pulse 0.5s ease;
+        }
+        
+        .option.wrong {
+            background: var(--berlin-rot);
+            border-color: var(--berlin-rot);
+            animation: shake 0.5s ease;
+        }
+        
+        .answer-explanation {
+            background: rgba(255, 215, 0, 0.1);
+            border-left: 4px solid var(--berlin-gelb);
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            background: var(--berlin-blau);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-family: 'Space Mono', monospace;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn:hover {
+            background: var(--berlin-gelb);
+            color: #000;
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+        }
+        
+        .btn:disabled {
+            background: var(--mauergrau);
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--bg-card);
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 1px solid var(--mauergrau);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--berlin-blau), var(--berlin-gelb));
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        .final-score {
+            text-align: center;
+            padding: 50px;
+            animation: slideUp 0.8s ease-out;
+        }
+        
+        .final-score h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3rem;
+            margin-bottom: 30px;
+            color: var(--berlin-gelb);
+        }
+        
+        .score-message {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .share-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .fun-fact {
+            background: rgba(255, 0, 110, 0.1);
+            border-left: 4px solid var(--neon-pink);
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+        
+        .category-icon {
+            font-size: 1.5rem;
+            margin-right: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .quiz-card {
+                padding: 25px;
+                min-height: 500px;
+            }
+            
+            .card-front, .card-back {
+                padding: 25px;
+            }
+            
+            .question {
+                font-size: 1.2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐻 BERLIN QUIZ 🐻</h1>
+            <p class="subtitle">Für echte Berliner:innen – von Mahlsdorf bis Kreuzberg!</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-label">Frage</div>
+                <div class="stat-value" id="currentQuestion">1</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Richtig</div>
+                <div class="stat-value" id="correctAnswers">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Falsch</div>
+                <div class="stat-value" id="wrongAnswers">0</div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <div class="category-selector" id="categorySelector">
+            <button class="category-btn active" data-category="all">
+                <span><span class="category-icon">🎯</span>Alle</span>
+            </button>
+            <button class="category-btn" data-category="hertha">
+                <span><span class="category-icon">⚽</span>Hertha BSC</span>
+            </button>
+            <button class="category-btn" data-category="kieze">
+                <span><span class="category-icon">🏘️</span>Kieze</span>
+            </button>
+            <button class="category-btn" data-category="geschichte">
+                <span><span class="category-icon">🏛️</span>Geschichte</span>
+            </button>
+            <button class="category-btn" data-category="kultur">
+                <span><span class="category-icon">🎨</span>Kultur</span>
+            </button>
+            <button class="category-btn" data-category="fun">
+                <span><span class="category-icon">😄</span>Lustig</span>
+            </button>
+        </div>
+
+        <div id="quizContainer"></div>
+
+        <div class="controls" id="controls">
+            <button class="btn" id="prevBtn" onclick="previousQuestion()">← Zurück</button>
+            <button class="btn" id="nextBtn" onclick="nextQuestion()">Weiter →</button>
+            <button class="btn" id="restartBtn" onclick="restartQuiz()" style="display: none;">🔄 Nochmal</button>
+        </div>
+    </div>
+
+    <script>
+        // Quiz-Fragen Datenbank
+        const quizData = [
+            // HERTHA BSC
+            {
+                category: 'hertha',
+                difficulty: 'easy',
+                question: 'In welchem Stadion spielt Hertha BSC ihre Heimspiele?',
+                options: ['Olympiastadion', 'Alte Försterei', 'Weserstadion', 'Signal Iduna Park'],
+                correct: 0,
+                explanation: 'Das Olympiastadion wurde 1936 für die Olympischen Spiele erbaut und ist seit 1963 die Heimspielstätte von Hertha BSC. Es fasst über 74.000 Zuschauer!',
+                funFact: '⚽ Das Olympiastadion war auch Austragungsort des WM-Finals 2006!'
+            },
+            {
+                category: 'hertha',
+                difficulty: 'medium',
+                question: 'Welcher legendäre Hertha-Spieler trug den Spitznamen "Der Ost-Beckenbauer"?',
+                options: ['Eberhard Vogel', 'Michael Preetz', 'Axel Kruse', 'Marcelinho'],
+                correct: 2,
+                explanation: 'Axel Kruse spielte von 1986 bis 1998 für Hertha und war bekannt für sein elegantes Spiel und seine Führungsqualitäten. Der Spitzname ehrte seine Klasse!',
+                funFact: '🌟 Kruse war auch als Schiedsrichter aktiv!'
+            },
+            {
+                category: 'hertha',
+                difficulty: 'hard',
+                question: 'In welchem Jahr wurde Hertha BSC gegründet?',
+                options: ['1892', '1900', '1910', '1920'],
+                correct: 0,
+                explanation: 'Hertha BSC wurde am 25. Juli 1892 als "Hertha Berliner Fußball-Club" gegründet. Der Name stammt angeblich von einem Dampfschiff!',
+                funFact: '🚢 Das Dampfschiff "Hertha" befuhr die Havel – daher der Name!'
+            },
+            {
+                category: 'hertha',
+                difficulty: 'easy',
+                question: 'Welche Farben trägt Hertha BSC?',
+                options: ['Rot-Weiß', 'Blau-Weiß', 'Schwarz-Gelb', 'Grün-Weiß'],
+                correct: 1,
+                explanation: 'Die traditionellen Vereinsfarben sind Blau und Weiß – wie die Berliner Fahne!',
+                funFact: '💙 Die Farben symbolisieren auch den Himmel und die Wolken über Berlin!'
+            },
+
+            // KIEZE - MAHLSDORF, FRIEDRICHSHAIN, ETC.
+            {
+                category: 'kieze',
+                difficulty: 'easy',
+                question: 'In welchem Berliner Bezirk liegt Mahlsdorf?',
+                options: ['Marzahn-Hellersdorf', 'Lichtenberg', 'Treptow-Köpenick', 'Pankow'],
+                correct: 0,
+                explanation: 'Mahlsdorf gehört zum Bezirk Marzahn-Hellersdorf und ist einer der östlichsten Stadtteile Berlins, direkt an der Grenze zu Brandenburg!',
+                funFact: '🏡 Mahlsdorf hat viele Einfamilienhäuser und ist sehr grün!'
+            },
+            {
+                category: 'kieze',
+                difficulty: 'medium',
+                question: 'Welcher berühmte Park liegt in Friedrichshain?',
+                options: ['Tiergarten', 'Volkspark Friedrichshain', 'Tempelhofer Feld', 'Großer Tiergarten'],
+                correct: 1,
+                explanation: 'Der Volkspark Friedrichshain ist der älteste Volkspark Berlins (1846)! Bekannt für den Märchenbrunnen und die "Bunkerberge".',
+                funFact: '⛰️ Die Berge im Park wurden aus Trümmern des 2. Weltkriegs aufgeschüttet!'
+            },
+            {
+                category: 'kieze',
+                difficulty: 'hard',
+                question: 'Wie hieß die berühmte Hausbesetzer-Straße in Friedrichshain?',
+                options: ['Mainzer Straße', 'Rigaer Straße', 'Simon-Dach-Straße', 'Boxhagener Straße'],
+                correct: 1,
+                explanation: 'Die Rigaer Straße ist seit den 1990ern bekannt für besetzte Häuser und autonome Projekte. Heute noch ein Symbol der alternativen Szene!',
+                funFact: '🏚️ In der Rigaer 94 gab es massive Auseinandersetzungen mit der Polizei!'
+            },
+            {
+                category: 'kieze',
+                difficulty: 'medium',
+                question: 'Welcher Kiez ist bekannt für das "Berghain"?',
+                options: ['Kreuzberg', 'Friedrichshain', 'Neukölln', 'Mitte'],
+                correct: 1,
+                explanation: 'Das Berghain steht in Friedrichshain, nahe der Warschauer Straße. Es ist in einem alten Heizkraftwerk untergebracht!',
+                funFact: '🎵 Der Türsteher Sven Marquardt ist fast so berühmt wie der Club selbst!'
+            },
+            {
+                category: 'kieze',
+                difficulty: 'easy',
+                question: 'Welcher Fluss fließt durch Mahlsdorf?',
+                options: ['Spree', 'Havel', 'Wuhle', 'Panke'],
+                correct: 2,
+                explanation: 'Die Wuhle fließt durch Mahlsdorf und mündet später in die Spree. Ein schöner Weg zum Spazierengehen!',
+                funFact: '🌊 Der Wuhleweg ist ein beliebter Radweg durch Ost-Berlin!'
+            },
+
+            // GESCHICHTE
+            {
+                category: 'geschichte',
+                difficulty: 'easy',
+                question: 'Wann fiel die Berliner Mauer?',
+                options: ['1987', '1989', '1990', '1991'],
+                correct: 1,
+                explanation: 'Die Mauer fiel in der Nacht vom 9. auf den 10. November 1989 – ein historischer Moment!',
+                funFact: '🎉 Die Ankündigung kam überraschend von Günter Schabowski in einer Pressekonferenz!'
+            },
+            {
+                category: 'geschichte',
+                difficulty: 'medium',
+                question: 'Wie hieß Ost-Berlin offiziell in der DDR?',
+                options: ['Hauptstadt der DDR', 'Berlin (Ost)', 'Demokratisches Berlin', 'Berlin, Hauptstadt der DDR'],
+                correct: 3,
+                explanation: 'Offiziell war es "Berlin, Hauptstadt der DDR" – die DDR betrachtete ganz Berlin als ihre Hauptstadt!',
+                funFact: '🏛️ Im Westen hieß es einfach "Ostberlin" (ein Wort)!'
+            },
+            {
+                category: 'geschichte',
+                difficulty: 'hard',
+                question: 'Wann wurde Berlin zur Hauptstadt Deutschlands (nach der Wiedervereinigung)?',
+                options: ['1990', '1991', '1999', '2000'],
+                correct: 1,
+                explanation: 'Am 20. Juni 1991 beschloss der Bundestag in Bonn, dass Berlin Hauptstadt wird. Der Umzug erfolgte 1999!',
+                funFact: '📦 Der Umzug von Bonn nach Berlin war einer der größten Regierungsumzüge aller Zeiten!'
+            },
+            {
+                category: 'geschichte',
+                difficulty: 'medium',
+                question: 'Welcher Checkpoint war der bekannteste Grenzübergang zwischen Ost und West?',
+                options: ['Checkpoint Alpha', 'Checkpoint Bravo', 'Checkpoint Charlie', 'Checkpoint Delta'],
+                correct: 2,
+                explanation: 'Checkpoint Charlie an der Friedrichstraße war der bekannteste Grenzübergang für Alliierte und Ausländer!',
+                funFact: '🎭 Heute steht dort ein Nachbau des Kontrollhäuschens für Touristen!'
+            },
+
+            // KULTUR
+            {
+                category: 'kultur',
+                difficulty: 'easy',
+                question: 'Welche Insel in Berlin ist UNESCO-Weltkulturerbe?',
+                options: ['Pfaueninsel', 'Museumsinsel', 'Insel der Jugend', 'Schwanenwerder'],
+                correct: 1,
+                explanation: 'Die Museumsinsel mit ihren fünf weltberühmten Museen ist seit 1999 UNESCO-Weltkulturerbe!',
+                funFact: '🏛️ Das Pergamonmuseum ist das meistbesuchte Museum Berlins!'
+            },
+            {
+                category: 'kultur',
+                difficulty: 'medium',
+                question: 'Welcher berühmte Berliner Maler malte "Potsdamer Platz" (1914)?',
+                options: ['Ernst Ludwig Kirchner', 'Max Liebermann', 'George Grosz', 'Otto Dix'],
+                correct: 0,
+                explanation: 'Ernst Ludwig Kirchner war Mitbegründer der Künstlergruppe "Die Brücke" und malte viele Berlin-Motive!',
+                funFact: '🎨 Kirchner lebte zeitweise in der Kurfürstendamm-Gegend!'
+            },
+            {
+                category: 'kultur',
+                difficulty: 'hard',
+                question: 'In welchem Berliner Club fand 1989 das legendäre "UFO" statt?',
+                options: ['Tresor', 'E-Werk', 'Bunker', 'Fischerschen Insel'],
+                correct: 1,
+                explanation: 'Das UFO im E-Werk war eine der ersten großen Techno-Partys nach dem Mauerfall – ein historischer Moment!',
+                funFact: '👽 "UFO" steht für "Unidentified Flying Object" – passend zur spacigen Techno-Szene!'
+            },
+            {
+                category: 'kultur',
+                difficulty: 'easy',
+                question: 'Welches Festival findet jedes Jahr im Februar in Berlin statt?',
+                options: ['Berlinale', 'Karneval der Kulturen', 'Fête de la Musique', 'Christopher Street Day'],
+                correct: 0,
+                explanation: 'Die Berlinale ist eines der wichtigsten Filmfestivals der Welt! Der Hauptpreis ist der "Goldene Bär".',
+                funFact: '🐻 Der Bär auf dem Preis symbolisiert das Berliner Wappentier!'
+            },
+
+            // LUSTIGE FRAGEN
+            {
+                category: 'fun',
+                difficulty: 'easy',
+                question: 'Was bedeutet "icke" auf Berlinerisch?',
+                options: ['du', 'ich', 'wir', 'der/die/das'],
+                correct: 1,
+                explanation: '"Icke" heißt einfach "ich" – wie in "Icke, detta, kieke ma!" (Ich, das, guck mal!)',
+                funFact: '😄 Berlinerisch ist eigentlich ein Dialekt des Brandenburgischen!'
+            },
+            {
+                category: 'fun',
+                difficulty: 'medium',
+                question: 'Was ist eine "Molle"?',
+                options: ['Ein Bier', 'Eine Currywurst', 'Ein Döner', 'Ein Kiez'],
+                correct: 0,
+                explanation: 'Eine "Molle" ist ein Bier! Und eine "Molle mit Korn" ist Bier mit Schnaps – ein Berliner Klassiker!',
+                funFact: '🍺 Der Begriff kommt vermutlich vom französischen "mol" (weich/mild)!'
+            },
+            {
+                category: 'fun',
+                difficulty: 'easy',
+                question: 'Welches Fastfood wurde in Berlin erfunden?',
+                options: ['Döner Kebap', 'Currywurst', 'Pizza', 'Burger'],
+                correct: 1,
+                explanation: 'Die Currywurst wurde 1949 von Herta Heuwer in Berlin erfunden! Eine wahre Berliner Legende!',
+                funFact: '🌭 Es gibt sogar ein Currywurst-Museum in Berlin (mittlerweile geschlossen)!'
+            },
+            {
+                category: 'fun',
+                difficulty: 'hard',
+                question: 'Was ist ein "Eierschecke"?',
+                options: ['Ein Schimpfwort', 'Ein Kuchen', 'Eine Currywurst-Variante', 'Ein Berliner Tanz'],
+                correct: 1,
+                explanation: 'Eierschecke ist ein traditioneller Blechkuchen aus Sachsen und Thüringen – aber in Ost-Berlin sehr beliebt!',
+                funFact: '🍰 In Mahlsdorf gibt\'s den besten Eierschecke beim Bäcker!'
+            },
+            {
+                category: 'fun',
+                difficulty: 'medium',
+                question: 'Was bedeutet "Janz weit draußen"?',
+                options: ['Sehr weit entfernt', 'In Brandenburg', 'Am Stadtrand', 'Alle Antworten richtig'],
+                correct: 3,
+                explanation: 'Alle Antworten sind richtig! "Janz weit draußen" heißt alles von Stadtrand bis Brandenburg – hauptsache weit weg vom Zentrum!',
+                funFact: '🚇 Mahlsdorf ist für viele West-Berliner "janz weit draußen"!'
+            },
+
+            // MIX - SCHWERE FRAGEN
+            {
+                category: 'kieze',
+                difficulty: 'hard',
+                question: 'Welche S-Bahn-Linie fährt durch Mahlsdorf?',
+                options: ['S3', 'S5', 'S7', 'S9'],
+                correct: 1,
+                explanation: 'Die S5 fährt durch Mahlsdorf (Haltestelle: S Mahlsdorf oder S Birkenstein). Sie verbindet Ost-Berlin mit dem Westen!',
+                funFact: '🚊 Die S5 fährt von Strausberg Nord bis Spandau – quer durch Berlin!'
+            },
+            {
+                category: 'geschichte',
+                difficulty: 'hard',
+                question: 'Welcher DDR-Funktionär war bis 1989 Staatsratsvorsitzender?',
+                options: ['Walter Ulbricht', 'Erich Honecker', 'Egon Krenz', 'Wilhelm Pieck'],
+                correct: 1,
+                explanation: 'Erich Honecker war von 1976 bis Oktober 1989 Staatsratsvorsitzender der DDR. Er wurde kurz vor dem Mauerfall abgesetzt!',
+                funFact: '📰 Sein Nachfolger Egon Krenz regierte nur 50 Tage!'
+            },
+            {
+                category: 'kultur',
+                difficulty: 'hard',
+                question: 'Wer schrieb das Lied "Dickes B" über Berlin?',
+                options: ['Sido', 'Bushido', 'Seeed', 'Peter Fox'],
+                correct: 2,
+                explanation: 'Seeed veröffentlichte "Dickes B" 2001 – eine Hommage an Berlin! "Du bist so wunderbar Berlin!"',
+                funFact: '🎤 Peter Fox ist Mitglied von Seeed und hatte später mit "Schwarz zu Blau" einen Solo-Hit!'
+            },
+            {
+                category: 'hertha',
+                difficulty: 'hard',
+                question: 'Welcher Hertha-Spieler wurde 2005 Torschützenkönig der Bundesliga?',
+                options: ['Marcelinho', 'Arne Friedrich', 'Änis Ben-Hatira', 'Es gab keinen'],
+                correct: 3,
+                explanation: 'Trick-Frage! Kein Hertha-Spieler war jemals Torschützenkönig der Bundesliga. Der erfolgreichste war Pal Dardai mit 60 Toren!',
+                funFact: '⚽ Marcelinho war zwar Torjäger, aber nie Torschützenkönig!'
+            },
+            {
+                category: 'kieze',
+                difficulty: 'hard',
+                question: 'Welcher Kiez wird auch "Kreuzkölln" genannt?',
+                options: ['Kreuzberg + Neukölln', 'Kreuzberg + Friedrichshain', 'Schöneberg + Kreuzberg', 'Neukölln + Treptow'],
+                correct: 0,
+                explanation: 'Der Grenzbereich zwischen Kreuzberg und Neukölln wird "Kreuzkölln" genannt – ein trendy Szeneviertel!',
+                funFact: '🎨 Hier gibt es viele Galerien, Cafés und Street Art!'
+            }
+        ];
+
+        // Quiz State
+        let currentCategory = 'all';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let wrongAnswers = 0;
+        let selectedAnswer = null;
+        let answered = false;
+        let filteredQuestions = [];
+
+        // Initialisierung
+        function init() {
+            filterQuestions();
+            showQuestion();
+            setupCategoryButtons();
+        }
+
+        // Kategorie-Filter
+        function filterQuestions() {
+            if (currentCategory === 'all') {
+                filteredQuestions = [...quizData];
+            } else {
+                filteredQuestions = quizData.filter(q => q.category === currentCategory);
+            }
+            // Fragen mischen
+            filteredQuestions.sort(() => Math.random() - 0.5);
+        }
+
+        // Kategorie-Buttons Setup
+        function setupCategoryButtons() {
+            const buttons = document.querySelectorAll('.category-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Alle Buttons deaktivieren
+                    buttons.forEach(b => b.classList.remove('active'));
+                    // Aktuellen aktivieren
+                    btn.classList.add('active');
+                    // Kategorie setzen
+                    currentCategory = btn.dataset.category;
+                    // Quiz neu starten
+                    resetQuiz();
+                });
+            });
+        }
+
+        // Frage anzeigen
+        function showQuestion() {
+            if (currentQuestionIndex >= filteredQuestions.length) {
+                showFinalScore();
+                return;
+            }
+
+            const question = filteredQuestions[currentQuestionIndex];
+            const container = document.getElementById('quizContainer');
+            
+            const difficultyColors = {
+                'easy': 'easy',
+                'medium': 'medium',
+                'hard': 'hard'
+            };
+
+            const difficultyLabels = {
+                'easy': '🟢 Leicht',
+                'medium': '🟡 Mittel',
+                'hard': '🔴 Schwer'
+            };
+
+            container.innerHTML = `
+                <div class="quiz-card" id="quizCard">
+                    <div class="card-front">
+                        <div class="difficulty ${difficultyColors[question.difficulty]}">
+                            ${difficultyLabels[question.difficulty]}
+                        </div>
+                        <div class="question">${question.question}</div>
+                        <div class="options" id="options">
+                            ${question.options.map((option, index) => `
+                                <div class="option" data-index="${index}" onclick="selectAnswer(${index})">
+                                    ${option}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Stats aktualisieren
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('correctAnswers').textContent = score;
+            document.getElementById('wrongAnswers').textContent = wrongAnswers;
+            
+            // Progress bar
+            const progress = ((currentQuestionIndex + 1) / filteredQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            // Buttons
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            document.getElementById('nextBtn').disabled = !answered;
+
+            answered = false;
+            selectedAnswer = null;
+        }
+
+        // Antwort auswählen
+        function selectAnswer(index) {
+            if (answered) return;
+
+            const question = filteredQuestions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            selectedAnswer = index;
+            answered = true;
+
+            // Alle Optionen markieren
+            options.forEach((opt, i) => {
+                if (i === question.correct) {
+                    opt.classList.add('correct');
+                } else if (i === index && i !== question.correct) {
+                    opt.classList.add('wrong');
+                }
+                opt.style.pointerEvents = 'none';
+            });
+
+            // Score aktualisieren
+            if (index === question.correct) {
+                score++;
+                document.getElementById('correctAnswers').textContent = score;
+            } else {
+                wrongAnswers++;
+                document.getElementById('wrongAnswers').textContent = wrongAnswers;
+            }
+
+            // Erklärung anzeigen
+            const container = document.getElementById('quizCard');
+            const explanation = `
+                <div class="answer-explanation">
+                    <strong>💡 Erklärung:</strong><br>
+                    ${question.explanation}
+                    ${question.funFact ? `<div class="fun-fact"><strong>Fun Fact:</strong> ${question.funFact}</div>` : ''}
+                </div>
+            `;
+            container.querySelector('.card-front').insertAdjacentHTML('beforeend', explanation);
+
+            // Next-Button aktivieren
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        // Nächste Frage
+        function nextQuestion() {
+            if (!answered) return;
+            
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        // Vorherige Frage
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                answered = true; // Damit man zurück kann
+                showQuestion();
+            }
+        }
+
+        // Final Score
+        function showFinalScore() {
+            const percentage = Math.round((score / filteredQuestions.length) * 100);
+            let message = '';
+            let emoji = '';
+
+            if (percentage >= 90) {
+                message = 'Waschechte:r Berliner:in! 🏆';
+                emoji = '🎉';
+            } else if (percentage >= 70) {
+                message = 'Sehr gut! Du kennst dich aus! 👏';
+                emoji = '👍';
+            } else if (percentage >= 50) {
+                message = 'Nicht schlecht! Aber da geht noch was! 😊';
+                emoji = '💪';
+            } else {
+                message = 'Na ja... Zeit für mehr Berlin! 😅';
+                emoji = '📚';
+            }
+
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = `
+                <div class="final-score">
+                    <h2>${emoji} Quiz beendet! ${emoji}</h2>
+                    <div class="score-message">${message}</div>
+                    <div class="stat" style="display: inline-block; margin: 20px;">
+                        <div class="stat-label">Dein Score</div>
+                        <div class="stat-value">${score}/${filteredQuestions.length}</div>
+                    </div>
+                    <div class="stat" style="display: inline-block; margin: 20px;">
+                        <div class="stat-label">Prozent</div>
+                        <div class="stat-value">${percentage}%</div>
+                    </div>
+                    <div class="share-buttons">
+                        <button class="btn" onclick="shareScore()">📱 Teilen</button>
+                        <button class="btn" onclick="restartQuiz()">🔄 Nochmal</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('controls').style.display = 'none';
+        }
+
+        // Quiz neu starten
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = 0;
+            answered = false;
+            document.getElementById('controls').style.display = 'flex';
+            filterQuestions();
+            showQuestion();
+        }
+
+        // Reset für Kategoriewechsel
+        function resetQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            wrongAnswers = 0;
+            answered = false;
+            document.getElementById('controls').style.display = 'flex';
+            filterQuestions();
+            showQuestion();
+        }
+
+        // Score teilen
+        function shareScore() {
+            const percentage = Math.round((score / filteredQuestions.length) * 100);
+            const text = `Ich habe ${score} von ${filteredQuestions.length} Fragen richtig beantwortet (${percentage}%) im Berlin Quiz! 🐻 Kannst du mich schlagen?`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Berlin Quiz',
+                    text: text,
+                    url: window.location.href
+                });
+            } else {
+                // Fallback: Text kopieren
+                navigator.clipboard.writeText(text);
+                alert('Score in Zwischenablage kopiert! 📋');
+            }
+        }
+
+        // Quiz starten
+        init();
+    </script>
+</body>
+</html>
